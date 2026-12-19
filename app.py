@@ -1,10 +1,12 @@
 import json, sqlite3
 from datetime import datetime
+from io import BytesIO
 
 import numpy as np
 import pandas as pd
 import streamlit as st
 import tensorflow as tf
+from gtts import gTTS
 from PIL import Image
 
 st.set_page_config(page_title="KrishiNetra", page_icon="🌿")
@@ -61,7 +63,12 @@ with tab1:
     lang = {"English": "en", "தமிழ்": "ta", "हिन्दी": "hi"}[lang_label]
     district = st.selectbox("District",
         ["Chennai", "Coimbatore", "Madurai", "Salem", "Thanjavur", "Other"])
-    file = st.file_uploader("Upload a clear photo of one leaf", type=["jpg", "jpeg", "png","webp"])
+
+    input_mode = st.radio("Photo source", ["Upload photo", "Use camera"], horizontal=True)
+    if input_mode == "Use camera":
+        file = st.camera_input("Take a clear photo of one leaf")
+    else:
+        file = st.file_uploader("Upload a clear photo of one leaf", type=["jpg", "jpeg", "png", "webp"])
 
     if file:
         img = Image.open(file).convert("RGB")
@@ -77,25 +84,42 @@ with tab1:
                        "or consult your agri officer.")
         else:
             st.success(f"{name}  ({conf:.0%} confident)")
-            st.info(get_advice(name, lang))
+            advice_text = get_advice(name, lang)
+            st.info(advice_text)
+
+            try:
+                tts = gTTS(text=advice_text, lang=lang)
+                audio_fp = BytesIO()
+                tts.write_to_fp(audio_fp)
+                audio_fp.seek(0)
+                st.audio(audio_fp, format="audio/mp3")
+            except Exception:
+                st.caption("Audio playback requires an internet connection.")
+
             key = (file.name, file.size, district)
             if st.session_state.get("last") != key:
                 db.execute("INSERT INTO scans VALUES (?,?,?,?)",
                            (datetime.now().isoformat(), name, conf, district))
                 db.commit()
                 st.session_state["last"] = key
-
 with tab2:
     df = pd.read_sql("SELECT * FROM scans WHERE disease NOT LIKE '%healthy%'", db)
     if df.empty:
         st.write("No disease scans yet. Scan a leaf first.")
     else:
-        st.subheader("Diseases detected")
         disease_counts = df["disease"].value_counts().reset_index()
         disease_counts.columns = ["disease", "count"]
+
+        district_counts = df["district"].value_counts().reset_index()
+        district_counts.columns = ["district", "count"]
+
+        c1, c2, c3 = st.columns(3)
+        c1.metric("Total Cases", len(df))
+        c2.metric("Top Disease", disease_counts.iloc[0]["disease"])
+        c3.metric("Top District", district_counts.iloc[0]["district"])
+
+        st.subheader("Diseases detected")
         st.dataframe(disease_counts, use_container_width=True, hide_index=True)
 
         st.subheader("Cases by district")
-        district_counts = df["district"].value_counts().reset_index()
-        district_counts.columns = ["district", "count"]
         st.dataframe(district_counts, use_container_width=True, hide_index=True)
