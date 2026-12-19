@@ -287,11 +287,22 @@ with tab1:
         st.subheader(T["treatment"])
         if is_uncertain:
             st.warning(T["low_conf"].format(conf=conf))
-            advice_text = T["low_conf_advice"]
+            # Prefer a non-healthy prediction from Top 3 if the model guessed healthy on a damaged leaf
+            best_disease = None
+            for idx in top_idx:
+                cand = class_names[int(idx)].replace("_", " ")
+                if "healthy" not in cand.lower():
+                    best_disease = cand
+                    break
+            if best_disease:
+                advice_text = get_advice(best_disease, lang)
+            else:
+                advice_text = T.get("low_conf_advice", DEFAULT_ADVICE[lang])
             st.info(advice_text)
         else:
             advice_text = get_advice(name, lang)
             st.info(advice_text)
+
             
 
         try:
