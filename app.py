@@ -215,8 +215,8 @@ def make_gradcam_overlay(img_pil, model, x, class_idx):
     except Exception:
         return None
 
-lang_label = st.radio("Language / மொழி / भाषा", ["English", "தமிழ்", "हिन्दी"], horizontal=True)
-lang = {"English": "en", "தமிழ்": "ta", "हिन्दी": "hi"}[lang_label]
+lang_label = st.radio("Language / மொழி", ["English", "தமிழ்"], horizontal=True)
+lang = {"English": "en", "தமிழ்": "ta"}[lang_label]
 T = UI[lang]
 
 st.title("🌿 KrishiNetra")
