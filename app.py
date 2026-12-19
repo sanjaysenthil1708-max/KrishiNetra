@@ -289,23 +289,21 @@ with tab1:
         st.subheader(T["treatment"])
         if is_uncertain:
              st.subheader(T["treatment"])
-     if is_uncertain:
-         st.warning(T["low_conf"].format(conf=conf))
-         api_key = st.secrets.get("GEMINI_API_KEY", "")
-         if api_key:
-             try:
-                 client = genai.Client(api_key=api_key)
-                 lang_name = {"en": "English", "ta": "Tamil", "hi": "Hindi"}[lang]
-                 prompt = (
-                     f"Look at this plant leaf photo. Respond briefly in {lang_name} with 3 short bullet points:\n"
-                     "1. Likely plant / leaf name\n"
-                     "2. Visible disease or pest damage (or if it looks healthy)\n"
-                     "3. Practical treatment for a small farmer"
-                 )
-                 with st.spinner("Identifying leaf..."):
-                     resp = client.models.generate_content(
-                         model="gemini-2.5-flash",
-                         contents=[prompt, img],
+             api_key = st.secrets.get("GEMINI_API_KEY", "")
+             if api_key:
+                 try:
+                     client = genai.Client(api_key=api_key)
+                     lang_name = {"en": "English", "ta": "Tamil", "hi": "Hindi"}[lang]
+                     prompt = (
+                         f"Look at this plant leaf photo. Respond briefly in {lang_name} with 3 short bullet points:\n"
+                        "1. Likely plant / leaf name\n"
+                        "2. Visible disease or pest damage (or if it looks healthy)\n"
+                        "3. Practical treatment for a small farmer"
+                     )
+                     with st.spinner("Identifying leaf..."):
+                         resp = client.models.generate_content(
+                             model="gemini-2.5-flash",
+                             contents=[prompt, img],
                      )
                  advice_text = resp.text
                  st.info(advice_text)
