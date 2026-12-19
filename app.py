@@ -330,9 +330,6 @@ with tab2:
                 st.markdown(f"<h3 style='margin-top:-10px;'>{len(filtered_df)}</h3>", unsafe_allow_html=True)
             with c2:
                 st.caption(T["top_dis"])
-
-                st.divider()
-st.caption("Built by SANJAY · KrishiNetra")
                 st.markdown(f"<h3 style='margin-top:-10px;'>{top_disease}</h3>", unsafe_allow_html=True)
             with c3:
                 st.caption(T["top_dist"])
@@ -345,8 +342,6 @@ st.caption("Built by SANJAY · KrishiNetra")
             with col2:
                 st.subheader(T["dist_tbl"])
                 st.dataframe(district_counts, use_container_width=True, hide_index=True)
-
-           
 
             st.subheader(T["recent"])
             log_df = filtered_df.sort_values("time", ascending=False).copy()
@@ -363,3 +358,7 @@ st.caption("Built by SANJAY · KrishiNetra")
                 file_name="krishinetra_outbreak_report.csv",
                 mime="text/csv",
             )
+
+st.divider()
+st.caption("Built by SANJAY · KrishiNetra")
+               
