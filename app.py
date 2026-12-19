@@ -264,9 +264,16 @@ with tab1:
                 unsafe_allow_html=True,
             )
 
-        if conf < 0.70:
+                sorted_probs = np.sort(probs)[::-1]
+        conf = float(sorted_probs[0])
+        margin = float(sorted_probs[0] - sorted_probs[1]) if len(sorted_probs) > 1 else conf
+        eps = 1e-12
+        entropy = float(-np.sum(probs * np.log(probs + eps)))
+
+        if (conf < 0.85) or (margin < 0.25) or (entropy > 0.6):
             st.warning(T["low_conf"].format(conf=conf))
         else:
+            
             st.success(f"{name}  ({conf:.0%} {T['conf']})")
 
             st.subheader(T["top3"])
