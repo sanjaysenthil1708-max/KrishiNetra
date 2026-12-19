@@ -124,19 +124,41 @@ with tab2:
     if df.empty:
         st.write("No disease scans yet. Scan a leaf first.")
     else:
-        disease_counts = df["disease"].value_counts().reset_index()
-        disease_counts.columns = ["disease", "count"]
+        districts = ["All districts"] + sorted(df["district"].dropna().unique().tolist())
+        selected_district = st.selectbox("Filter by district", districts)
 
-        district_counts = df["district"].value_counts().reset_index()
-        district_counts.columns = ["district", "count"]
+        filtered_df = df if selected_district == "All districts" else df[df["district"] == selected_district]
+
+        disease_counts = filtered_df["disease"].value_counts().reset_index()
+        disease_counts.columns = ["Disease", "Count"]
+
+        district_counts = filtered_df["district"].value_counts().reset_index()
+        district_counts.columns = ["District", "Count"]
 
         c1, c2, c3 = st.columns(3)
-        c1.metric("Total Cases", len(df))
-        c2.metric("Top Disease", disease_counts.iloc[0]["disease"])
-        c3.metric("Top District", district_counts.iloc[0]["district"])
+        c1.metric("Total Cases", len(filtered_df))
+        c2.metric("Top Disease", disease_counts.iloc[0]["Disease"])
+        c3.metric("Top District", district_counts.iloc[0]["District"])
 
-        st.subheader("Diseases detected")
-        st.dataframe(disease_counts, use_container_width=True, hide_index=True)
+        col1, col2 = st.columns(2)
+        with col1:
+            st.subheader("Diseases detected")
+            st.dataframe(disease_counts, use_container_width=True, hide_index=True)
+        with col2:
+            st.subheader("Cases by district")
+            st.dataframe(district_counts, use_container_width=True, hide_index=True)
 
-        st.subheader("Cases by district")
-        st.dataframe(district_counts, use_container_width=True, hide_index=True)
+        st.subheader("Recent scans")
+        log_df = filtered_df.sort_values("time", ascending=False).copy()
+        log_df["time"] = pd.to_datetime(log_df["time"], errors="coerce").dt.strftime("%d %b %Y, %I:%M %p").fillna(log_df["time"])
+        log_df["confidence"] = (log_df["confidence"] * 100).round(0).astype(int).astype(str) + "%"
+        log_df.columns = ["Time", "Disease", "Confidence", "District"]
+        st.dataframe(log_df, use_container_width=True, hide_index=True)
+
+        csv = filtered_df.to_csv(index=False).encode("utf-8")
+        st.download_button(
+            "Download CSV report",
+            data=csv,
+            file_name="krishinetra_outbreak_report.csv",
+            mime="text/csv",
+        )
