@@ -27,7 +27,8 @@ db.execute(
     "CREATE TABLE IF NOT EXISTS scans "
     "(time TEXT, disease TEXT, confidence REAL, district TEXT)"
 )
-
+if "my_scans" not in st.session_state:
+    st.session_state["my_scans"] = []
 DISTRICTS = [
     "Ariyalur", "Chengalpattu", "Chennai", "Coimbatore", "Cuddalore",
     "Dharmapuri", "Dindigul", "Erode", "Kallakurichi", "Kanchipuram",
@@ -303,8 +304,24 @@ with tab1:
                 )
                 db.commit()
                 st.session_state["last"] = key
-
+                st.session_state["my_scans"].append({
+                    "Time (IST)": (datetime.now() + pd.Timedelta(hours=5, minutes=30)).strftime("%d %b %Y, %I:%M %p"),
+                    "Disease": name,
+                    "Confidence": f"{conf:.0%}",
+                    "District": district,
+                })
 with tab2:
+    my_scans = st.session_state.get("my_scans", [])
+    st.subheader("My Scans (this device)")
+    st.metric("Leaves you scanned", len(my_scans))
+    if my_scans:
+        st.dataframe(pd.DataFrame(my_scans), use_container_width=True, hide_index=True)
+    else:
+        st.caption("You haven't scanned any leaves yet in this session.")
+
+    st.divider()
+    st.subheader("All Users — Outbreak Dashboard")
+
     df = pd.read_sql("SELECT * FROM scans WHERE disease NOT LIKE '%healthy%'", db)
     if df.empty:
         st.write(T["no_scans"])
