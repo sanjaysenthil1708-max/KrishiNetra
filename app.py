@@ -282,16 +282,15 @@ with tab1:
             st.write(f"{cls_name} — **{p:.1%}**")
             st.progress(min(max(p, 0.0), 1.0))
 
-                st.subheader(T["treatment"])
-        if is_uncertain:
+      st.subheader(T["treatment"])
+      if is_uncertain:
             advice_text = T["low_conf"].format(conf=conf)
             st.warning(advice_text)
-        else:
+      else:
             advice_text = get_advice(name, lang)
             st.info(advice_text)
-            
-
-        try:
+             
+      try:
             tts = gTTS(text=advice_text, lang=lang)
             audio_fp = BytesIO()
             tts.write_to_fp(audio_fp)
