@@ -264,7 +264,7 @@ with tab1:
                 unsafe_allow_html=True,
             )
 
-                sorted_probs = np.sort(probs)[::-1]
+        sorted_probs = np.sort(probs)[::-1]
         conf = float(sorted_probs[0])
         margin = float(sorted_probs[0] - sorted_probs[1]) if len(sorted_probs) > 1 else conf
         eps = 1e-12
