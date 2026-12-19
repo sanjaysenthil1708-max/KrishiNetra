@@ -235,8 +235,9 @@ with tab1:
         file = st.file_uploader(T["upload_lbl"], type=["jpg", "jpeg", "png", "webp"])
 
     if file:
-        img = Image.open(file).convert("RGB")
+                img = Image.open(file).convert("RGB")
                 x = np.expand_dims(np.array(img.resize((128, 128)), dtype="float32") / 255.0, 0)
+
         probs = model.predict(x, verbose=0)[0]
         top_idx = np.argsort(probs)[::-1][:3]
         i = int(top_idx[0])
