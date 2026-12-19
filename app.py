@@ -275,7 +275,7 @@ with tab1:
         else:
             st.success(f"{name}  ({conf:.0%} {T['conf']})")
 
-              st.subheader(T["top3"])
+        st.subheader(T["top3"])
         for idx in top_idx:
             cls_name = class_names[int(idx)].replace("_", " ")
             p = float(probs[int(idx)])
