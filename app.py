@@ -304,7 +304,7 @@ with tab1:
                          resp = client.models.generate_content(
                              model="gemini-2.5-flash",
                              contents=[prompt, img],
-                     )
+                         )
                     advice_text = resp.text
                     st.info(advice_text)
                  except Exception as e:
