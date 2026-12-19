@@ -1,4 +1,5 @@
 import json, sqlite3
+import base64
 from datetime import datetime
 from io import BytesIO
 
@@ -72,7 +73,14 @@ with tab1:
 
     if file:
         img = Image.open(file).convert("RGB")
-        st.image(img, width=300)
+        img_fp = BytesIO()
+        img.save(img_fp, format="JPEG")
+        img_b64 = base64.b64encode(img_fp.getvalue()).decode()
+        st.markdown(
+            f'<img src="data:image/jpeg;base64,{img_b64}" style="width:300px; border-radius:8px;">',
+            unsafe_allow_html=True,
+        )
+
         x = np.expand_dims(np.array(img.resize((128, 128)), dtype="float32"), 0)
         probs = model.predict(x, verbose=0)[0]
         i = int(probs.argmax())
@@ -91,10 +99,19 @@ with tab1:
                 tts = gTTS(text=advice_text, lang=lang)
                 audio_fp = BytesIO()
                 tts.write_to_fp(audio_fp)
-                audio_fp.seek(0)
-                st.audio(audio_fp, format="audio/mp3")
-            except Exception:
-                st.caption("Audio playback requires an internet connection.")
+                audio_bytes = audio_fp.getvalue()
+                if audio_bytes:
+                    b64 = base64.b64encode(audio_bytes).decode()
+                    st.markdown(
+                        f'<audio controls style="width:100%;">'
+                        f'<source src="data:audio/mp3;base64,{b64}" type="audio/mp3">'
+                        f'</audio>',
+                        unsafe_allow_html=True,
+                    )
+                else:
+                    st.warning("Audio was empty. Please try again.")
+            except Exception as e:
+                st.warning(f"Audio error: {e}")
 
             key = (file.name, file.size, district)
             if st.session_state.get("last") != key:
