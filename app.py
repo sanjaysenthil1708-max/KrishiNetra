@@ -275,29 +275,29 @@ with tab1:
         else:
             st.success(f"{name}  ({conf:.0%} {T['conf']})")
 
-      st.subheader(T["top3"])
-      for idx in top_idx:
-           cls_name = class_names[int(idx)].replace("_", " ")
-           p = float(probs[int(idx)])
-           st.write(f"{cls_name} — **{p:.1%}**")
-           st.progress(min(max(p, 0.0), 1.0))
+              st.subheader(T["top3"])
+        for idx in top_idx:
+            cls_name = class_names[int(idx)].replace("_", " ")
+            p = float(probs[int(idx)])
+            st.write(f"{cls_name} — **{p:.1%}**")
+            st.progress(min(max(p, 0.0), 1.0))
 
-      st.subheader(T["treatment"])
-      if is_uncertain:
-           advice_text = T["low_conf"].format(conf=conf)
-           st.warning(advice_text)
-      else:
-           advice_text = get_advice(name, lang)
-           st.info(advice_text)
-             
-      try:
-           tts = gTTS(text=advice_text, lang=lang)
-           audio_fp = BytesIO()
-           tts.write_to_fp(audio_fp)
-           audio_bytes = audio_fp.getvalue()
-           if audio_bytes:
-               b64 = base64.b64encode(audio_bytes).decode()
-               st.markdown(
+        st.subheader(T["treatment"])
+        if is_uncertain:
+            advice_text = T["low_conf"].format(conf=conf)
+            st.warning(advice_text)
+        else:
+            advice_text = get_advice(name, lang)
+            st.info(advice_text)
+
+        try:
+            tts = gTTS(text=advice_text, lang=lang)
+            audio_fp = BytesIO()
+            tts.write_to_fp(audio_fp)
+            audio_bytes = audio_fp.getvalue()
+            if audio_bytes:
+                b64 = base64.b64encode(audio_bytes).decode()
+                st.markdown(
                     f'<audio controls style="width:100%;">'
                     f'<source src="data:audio/mp3;base64,{b64}" type="audio/mp3">'
                     f'</audio>',
@@ -306,7 +306,6 @@ with tab1:
         except Exception as e:
             st.warning(f"Audio error: {e}")
 
-        # Only log confident scans to the Outbreak Dashboard
         if not is_uncertain:
             key = (file.name, file.size, district)
             if st.session_state.get("last") != key:
@@ -322,6 +321,7 @@ with tab1:
                     "Confidence": f"{conf:.0%}",
                     "District": district,
                 })
+
       
 with tab2:
     my_scans = st.session_state.get("my_scans", [])
