@@ -236,13 +236,11 @@ with tab1:
 
     if file:
         img = Image.open(file).convert("RGB")
-        x =np.expand_dims(np.array(img.resize((128, 128)), dtype="float32") / 255.0, 0)
+                x = np.expand_dims(np.array(img.resize((128, 128)), dtype="float32") / 255.0, 0)
         probs = model.predict(x, verbose=0)[0]
         top_idx = np.argsort(probs)[::-1][:3]
         i = int(top_idx[0])
-        conf = float(probs[i])
         name = class_names[i].replace("_", " ")
-
         overlay = make_gradcam_overlay(img, model, x, i)
         if overlay is not None:
             ic1, ic2 = st.columns(2)
@@ -309,31 +307,33 @@ with tab1:
         if not is_uncertain:
             key = (file.name, file.size, district)
             if st.session_state.get("last") != key:
+                                now_utc = datetime.utcnow()
                 db.execute(
                     "INSERT INTO scans VALUES (?,?,?,?)",
-                    (datetime.now().isoformat(), name, conf, district),
+                    (now_utc.isoformat(), name, conf, district),
                 )
                 db.commit()
                 st.session_state["last"] = key
                 st.session_state["my_scans"].append({
-                    "Time (IST)": (datetime.now() + pd.Timedelta(hours=5, minutes=30)).strftime("%d %b %Y, %I:%M %p"),
+                    "Time (IST)": (now_utc + pd.Timedelta(hours=5, minutes=30)).strftime("%d %b %Y, %I:%M %p"),
                     "Disease": name,
                     "Confidence": f"{conf:.0%}",
                     "District": district,
                 })
 
+
       
 with tab2:
     my_scans = st.session_state.get("my_scans", [])
-    st.subheader("My Scans (this device)")
-    st.metric("Leaves you scanned", len(my_scans))
+        st.subheader("எனது ஸ்கேன்கள் (இந்த சாதனம்)" if lang == "ta" else "My Scans (this device)")
+    st.metric("நீங்கள் ஸ்கேன் செய்த இலைகள்" if lang == "ta" else "Leaves you scanned", len(my_scans))
     if my_scans:
         st.dataframe(pd.DataFrame(my_scans), use_container_width=True, hide_index=True)
     else:
-        st.caption("You haven't scanned any leaves yet in this session.")
+        st.caption("இந்த அமர்வில் நீங்கள் இன்னும் இலைகளை ஸ்கேன் செய்யவில்லை." if lang == "ta" else "You haven't scanned any leaves yet in this session.")
 
     st.divider()
-    st.subheader("All Users — Outbreak Dashboard")
+    st.subheader("அனைத்து பயனர்கள் — நோய் பரவல் டாஷ்போர்டு" if lang == "ta" else "All Users — Outbreak Dashboard")
 
     df = pd.read_sql("SELECT * FROM scans WHERE disease NOT LIKE '%healthy%'", db)
     if df.empty:
