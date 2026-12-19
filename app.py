@@ -305,9 +305,9 @@ with tab1:
                              model="gemini-2.5-flash",
                              contents=[prompt, img],
                      )
-                 advice_text = resp.text
-                 st.info(advice_text)
-             except Exception as e:
+                    advice_text = resp.text
+                    st.info(advice_text)
+                 except Exception as e:
                  st.warning(f"AI vision fallback failed: {e}")
                  advice_text = T.get("low_conf_advice", DEFAULT_ADVICE[lang])
                  st.info(advice_text)
