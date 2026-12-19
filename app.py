@@ -10,6 +10,8 @@ import streamlit as st
 import tensorflow as tf
 from gtts import gTTS
 from PIL import Image
+from google import genai
+
 
 st.set_page_config(page_title="KrishiNetra", page_icon="🌿", layout="centered")
 
@@ -286,22 +288,38 @@ with tab1:
 
         st.subheader(T["treatment"])
         if is_uncertain:
-            st.warning(T["low_conf"].format(conf=conf))
-            # Prefer a non-healthy prediction from Top 3 if the model guessed healthy on a damaged leaf
-            best_disease = None
-            for idx in top_idx:
-                cand = class_names[int(idx)].replace("_", " ")
-                if "healthy" not in cand.lower():
-                    best_disease = cand
-                    break
-            if best_disease:
-                advice_text = get_advice(best_disease, lang)
-            else:
-                advice_text = T.get("low_conf_advice", DEFAULT_ADVICE[lang])
-            st.info(advice_text)
-        else:
-            advice_text = get_advice(name, lang)
-            st.info(advice_text)
+             st.subheader(T["treatment"])
+     if is_uncertain:
+         st.warning(T["low_conf"].format(conf=conf))
+         api_key = st.secrets.get("GEMINI_API_KEY", "")
+         if api_key:
+             try:
+                 client = genai.Client(api_key=api_key)
+                 lang_name = {"en": "English", "ta": "Tamil", "hi": "Hindi"}[lang]
+                 prompt = (
+                     f"Look at this plant leaf photo. Respond briefly in {lang_name} with 3 short bullet points:\n"
+                     "1. Likely plant / leaf name\n"
+                     "2. Visible disease or pest damage (or if it looks healthy)\n"
+                     "3. Practical treatment for a small farmer"
+                 )
+                 with st.spinner("Identifying leaf..."):
+                     resp = client.models.generate_content(
+                         model="gemini-2.5-flash",
+                         contents=[prompt, img],
+                     )
+                 advice_text = resp.text
+                 st.info(advice_text)
+             except Exception as e:
+                 st.warning(f"AI vision fallback failed: {e}")
+                 advice_text = T.get("low_conf_advice", DEFAULT_ADVICE[lang])
+                 st.info(advice_text)
+         else:
+             advice_text = T.get("low_conf_advice", DEFAULT_ADVICE[lang])
+             st.info(advice_text)
+     else:
+         advice_text = get_advice(name, lang)
+         st.info(advice_text)
+
 
             
 
