@@ -283,11 +283,13 @@ with tab1:
 
         st.subheader(T["treatment"])
         if is_uncertain:
-            advice_text = T["low_conf"].format(conf=conf)
-            st.warning(advice_text)
+            st.warning(T["low_conf"].format(conf=conf))
+            advice_text = T["low_conf_advice"]
+            st.info(advice_text)
         else:
             advice_text = get_advice(name, lang)
             st.info(advice_text)
+            
 
         try:
             tts = gTTS(text=advice_text, lang=lang)
