@@ -235,13 +235,13 @@ with tab1:
         file = st.file_uploader(T["upload_lbl"], type=["jpg", "jpeg", "png", "webp"])
 
     if file:
-                img = Image.open(file).convert("RGB")
-                x = np.expand_dims(np.array(img.resize((128, 128)), dtype="float32") / 255.0, 0)
-
+        img = Image.open(file).convert("RGB")
+        x = np.expand_dims(np.array(img.resize((128, 128)), dtype="float32") / 255.0, 0)
         probs = model.predict(x, verbose=0)[0]
         top_idx = np.argsort(probs)[::-1][:3]
         i = int(top_idx[0])
         name = class_names[i].replace("_", " ")
+
         overlay = make_gradcam_overlay(img, model, x, i)
         if overlay is not None:
             ic1, ic2 = st.columns(2)
