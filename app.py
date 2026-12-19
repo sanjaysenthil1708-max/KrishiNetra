@@ -263,46 +263,47 @@ with tab1:
                 f'<img src="data:image/jpeg;base64,{img_to_b64(img)}" style="width:300px; border-radius:8px;">',
                 unsafe_allow_html=True,
             )
-
         sorted_probs = np.sort(probs)[::-1]
         conf = float(sorted_probs[0])
         margin = float(sorted_probs[0] - sorted_probs[1]) if len(sorted_probs) > 1 else conf
         eps = 1e-12
         entropy = float(-np.sum(probs * np.log(probs + eps)))
+        is_uncertain = (conf < 0.70) or (margin < 0.20) or (entropy > 0.8)
 
-        if (conf < 0.85) or (margin < 0.25) or (entropy > 0.6):
+        if is_uncertain:
             st.warning(T["low_conf"].format(conf=conf))
         else:
-            
             st.success(f"{name}  ({conf:.0%} {T['conf']})")
 
-            st.subheader(T["top3"])
-            for idx in top_idx:
-                cls_name = class_names[int(idx)].replace("_", " ")
-                p = float(probs[int(idx)])
-                st.write(f"{cls_name} — **{p:.1%}**")
-                st.progress(min(max(p, 0.0), 1.0))
+        st.subheader(T["top3"])
+        for idx in top_idx:
+            cls_name = class_names[int(idx)].replace("_", " ")
+            p = float(probs[int(idx)])
+            st.write(f"{cls_name} — **{p:.1%}**")
+            st.progress(min(max(p, 0.0), 1.0))
 
-            st.subheader(T["treatment"])
-            advice_text = get_advice(name, lang)
-            st.info(advice_text)
+        st.subheader(T["treatment"])
+        advice_text = get_advice(name, lang)
+        st.info(advice_text)
 
-            try:
-                tts = gTTS(text=advice_text, lang=lang)
-                audio_fp = BytesIO()
-                tts.write_to_fp(audio_fp)
-                audio_bytes = audio_fp.getvalue()
-                if audio_bytes:
-                    b64 = base64.b64encode(audio_bytes).decode()
-                    st.markdown(
-                        f'<audio controls style="width:100%;">'
-                        f'<source src="data:audio/mp3;base64,{b64}" type="audio/mp3">'
-                        f'</audio>',
-                        unsafe_allow_html=True,
-                    )
-            except Exception as e:
-                st.warning(f"Audio error: {e}")
+        try:
+            tts = gTTS(text=advice_text, lang=lang)
+            audio_fp = BytesIO()
+            tts.write_to_fp(audio_fp)
+            audio_bytes = audio_fp.getvalue()
+            if audio_bytes:
+                b64 = base64.b64encode(audio_bytes).decode()
+                st.markdown(
+                    f'<audio controls style="width:100%;">'
+                    f'<source src="data:audio/mp3;base64,{b64}" type="audio/mp3">'
+                    f'</audio>',
+                    unsafe_allow_html=True,
+                )
+        except Exception as e:
+            st.warning(f"Audio error: {e}")
 
+        # Only log confident scans to the Outbreak Dashboard
+        if not is_uncertain:
             key = (file.name, file.size, district)
             if st.session_state.get("last") != key:
                 db.execute(
@@ -317,6 +318,7 @@ with tab1:
                     "Confidence": f"{conf:.0%}",
                     "District": district,
                 })
+      
 with tab2:
     my_scans = st.session_state.get("my_scans", [])
     st.subheader("My Scans (this device)")
