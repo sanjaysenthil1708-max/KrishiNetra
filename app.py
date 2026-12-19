@@ -343,15 +343,7 @@ with tab2:
                 st.subheader(T["dist_tbl"])
                 st.dataframe(district_counts, use_container_width=True, hide_index=True)
 
-            map_rows = []
-            for _, row in district_counts.iterrows():
-                if row["District"] in DISTRICT_COORDS:
-                    lat, lon = DISTRICT_COORDS[row["District"]]
-                    for _ in range(int(row["Count"])):
-                        map_rows.append({"lat": lat, "lon": lon})
-            if map_rows:
-                st.subheader(T["map_hdr"])
-                st.map(pd.DataFrame(map_rows), zoom=6)
+           
 
             st.subheader(T["recent"])
             log_df = filtered_df.sort_values("time", ascending=False).copy()
