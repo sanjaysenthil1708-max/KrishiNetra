@@ -308,7 +308,7 @@ with tab1:
         if not is_uncertain:
             key = (file.name, file.size, district)
             if st.session_state.get("last") != key:
-                                now_utc = datetime.utcnow()
+                now_utc = datetime.utcnow()
                 db.execute(
                     "INSERT INTO scans VALUES (?,?,?,?)",
                     (now_utc.isoformat(), name, conf, district),
@@ -326,7 +326,7 @@ with tab1:
       
 with tab2:
     my_scans = st.session_state.get("my_scans", [])
-        st.subheader("எனது ஸ்கேன்கள் (இந்த சாதனம்)" if lang == "ta" else "My Scans (this device)")
+    st.subheader("எனது ஸ்கேன்கள் (இந்த சாதனம்)" if lang == "ta" else "My Scans (this device)")
     st.metric("நீங்கள் ஸ்கேன் செய்த இலைகள்" if lang == "ta" else "Leaves you scanned", len(my_scans))
     if my_scans:
         st.dataframe(pd.DataFrame(my_scans), use_container_width=True, hide_index=True)
