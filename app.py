@@ -91,11 +91,11 @@ with tab2:
         st.write("No disease scans yet. Scan a leaf first.")
     else:
         st.subheader("Diseases detected")
-     disease_counts = df["disease"].value_counts().reset_index()
-     disease_counts.columns = ["disease", "count"]
-     st.dataframe(disease_counts, use_container_width=True, hide_index=True)
+        disease_counts = df["disease"].value_counts().reset_index()
+        disease_counts.columns = ["disease", "count"]
+        st.dataframe(disease_counts, use_container_width=True, hide_index=True)
 
-     st.subheader("Cases by district")
-     district_counts = df["district"].value_counts().reset_index()
-     district_counts.columns = ["district", "count"]
-     st.dataframe(district_counts, use_container_width=True, hide_index=True)
+        st.subheader("Cases by district")
+        district_counts = df["district"].value_counts().reset_index()
+        district_counts.columns = ["district", "count"]
+        st.dataframe(district_counts, use_container_width=True, hide_index=True)
